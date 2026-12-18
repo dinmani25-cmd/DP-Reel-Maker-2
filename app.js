@@ -50,10 +50,11 @@
     const img=state.sticker, maxW=mode==='cinematic'?W*.78:W*.72, maxH=H*.48;
     const scale=Math.min(maxW/img.width,maxH/img.height);
     const iw=img.width*scale, ih=img.height*scale;
-    const bob=Math.sin(t*2.6+sceneIndex)*12;
-    const sway=Math.sin(t*1.3)*.035;
+    const bob=Math.sin(t*3.2+sceneIndex)*25 + Math.abs(Math.sin(t*1.6))*9;
+    const sway=Math.sin(t*1.7+sceneIndex*.7)*.075;
+    const pulse=1+Math.sin(t*2.1)*.025;
     const x=W/2, y=H*.58+bob;
-    ctx.save();ctx.translate(x,y);ctx.rotate(sway);
+    ctx.save();ctx.translate(x,y);ctx.rotate(sway);ctx.scale(pulse,pulse);
     ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=28;ctx.shadowOffsetY=15;
     ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.restore();
     ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,H*.84,iw*.3,18,0,0,Math.PI*2);ctx.fill();
@@ -90,6 +91,7 @@
     const voices = window.speechSynthesis.getVoices();
     const preferred = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
     if (preferred) utterance.voice = preferred;
+    utterance.onerror = () => setStatus('Your device could not play its built-in voice. Check Android text-to-speech settings.');
     window.speechSynthesis.speak(utterance);
     state.lastSpokenScene = index;
   }
@@ -104,7 +106,7 @@
   }
   function playPreview() {
     if(!state.scenes.length||!state.sticker)return;
-    stopPreview();state.playing=true;state.startedAt=performance.now();$('playButton').disabled=true;$('stopButton').disabled=false;$('previewEmpty').classList.add('hidden');animatePreview();
+    stopPreview();state.playing=true;state.startedAt=performance.now();$('playButton').disabled=true;$('stopButton').disabled=false;$('previewEmpty').classList.add('hidden');drawFrame(0,0);speakScene(0);animatePreview();
   }
   function loadSticker(file) {
     if(!file)return;
@@ -137,14 +139,14 @@
       const mime=supportedMime();state.chunks=[];
       state.recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
       state.recorder.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data);};
-      state.recorder.onerror=()=>setStatus('Export failed. Please try again in Chrome or Edge.');
+      state.recorder.onerror=(e)=>{clearTimeout(state.exportTimer);$('generateButton').disabled=false;setStatus('Export failed: '+(e.error&&e.error.message?e.error.message:'browser recording error')+'. Try Chrome and keep this tab open.');};
       state.recorder.onstop=()=>{clearTimeout(state.exportTimer);
-        const type=state.recorder.mimeType||'video/webm';const blob=new Blob(state.chunks,{type});if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);state.blobUrl=URL.createObjectURL(blob);
-        const ext=type.includes('mp4')?'mp4':'webm';const a=document.createElement('a');a.href=state.blobUrl;a.download='dp-reel-maker-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();
-        $('downloadButton').disabled=false;$('generateButton').disabled=false;setStatus('Video exported as '+ext.toUpperCase()+'. If it did not download, tap Export video again.');
+        const type=state.recorder.mimeType||'video/webm';const blob=new Blob(state.chunks,{type});if(!blob.size){$('generateButton').disabled=false;setStatus('Export produced an empty video. Please try Chrome again.');return;}if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);state.blobUrl=URL.createObjectURL(blob);
+        const ext=type.includes('mp4')?'mp4':'webm';const save=$('saveVideoLink');save.href=state.blobUrl;save.download='dp-reel-maker-'+Date.now()+'.'+ext;save.classList.remove('hidden');
+        $('downloadButton').disabled=false;$('generateButton').disabled=false;setStatus('Video is ready. Tap the purple Save video button below to download it ('+ext.toUpperCase()+').');
         stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(audioUrl)URL.revokeObjectURL(audioUrl);
       };
-      state.recorder.start(250);if(audioEl)await audioEl.play();state.exportTimer=setTimeout(()=>{if(state.recorder&&state.recorder.state==='recording')state.recorder.stop();},Math.max(30000,(state.scenes.length*state.duration+15)*1000));
+      state.recorder.start(250);if(audioEl){await audioEl.play();}state.exportTimer=setTimeout(()=>{if(state.recorder&&state.recorder.state==='recording')state.recorder.stop();},Math.max(30000,(state.scenes.length*state.duration+15)*1000));
       const start=performance.now(),total=state.scenes.length*state.duration;
       function recordFrame(now){
         const elapsed=(now-start)/1000;
