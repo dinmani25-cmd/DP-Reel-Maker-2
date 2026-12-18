@@ -1,1 +1,1 @@
-"""DP Reel Maker engine."""\n
+"""DP Reel Maker engine."""
