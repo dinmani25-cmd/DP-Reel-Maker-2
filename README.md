@@ -1,36 +1,42 @@
-# DP Reel Maker 2.0
+# DP Reel Maker 4.0 — Free Timeline Studio
 
-A lightweight, browser-based reel maker. Add a script, upload a Timmy sticker for the current session, preview the scenes, and export a vertical video.
+A browser-only vertical reel editor. Build a story scene by scene, combine Timmy character art with your own scene photos or video clips, record narration with your microphone, add background music, and export the composition.
+
+## Free by design
+
+- No paid AI APIs, API keys, accounts, subscriptions or backend.
+- All images, videos and audio stay in the current browser session.
+- No local storage or automatic uploads.
+- Runs as a static website; no build step or package installation.
+
+## Use
+
+1. Open the published site in a current Chrome browser.
+2. Paste your script. Each non-empty line becomes one scene.
+3. Upload a main Timmy PNG/JPG/WebP.
+4. Optionally upload extra character pose images.
+5. For each timeline scene, attach a photo or video clip. If you skip this, the app creates a stylized background.
+6. Select the character motion and pose for each scene.
+7. Record a voice-over with the microphone. The recording is included in the export. You can also add a music file.
+8. Preview the story, render the video, then tap **Save video to device**.
+
+## Current capabilities and honest limits
+
+- Scene-by-scene timeline with user-provided image/video backgrounds.
+- Character sticker compositing with motion presets (idle, walk, dance, jump, wave, sleep).
+- Optional extra character pose images and per-scene pose selection.
+- Script captions and simple scene transitions.
+- Microphone voice-over recording and optional music mixed into the exported recording.
+- Browser speech synthesis for preview only; device speech is not embedded in the exported video.
+- MediaRecorder export uses MP4 when supported by the browser, otherwise WebM.
+- Video export depends on browser codec support and keeping the page open and awake during rendering.
+
+This is a free local compositor, not an AI video generator. A single still image cannot create genuinely new 3D body poses, facial expressions, lip-sync or new character-consistent cinematic footage. To get the visual quality of the supplied reference videos, use original pose artwork or video clips as scene/character assets. The editor assembles those assets, adds movement, captions, narration and music. It does not call a paid or free remote AI generation service.
 
 ## Run locally
 
-No build step or package installation is required.
-
-1. Clone the repository.
-2. Open `index.html` in a modern browser, or serve the folder with a local static server.
-3. Paste a script. Separate scenes with a blank line.
-4. Upload a PNG, JPG or WebP Timmy sticker.
-5. Choose Auto, Sticker animation or Cinematic scenes.
-6. Generate a preview, then choose Export video.
-
-## Current MVP features
-
-- Responsive creator interface.
-- Script-to-scene splitting using blank lines.
-- Auto, sticker animation and cinematic visual modes.
-- Session-only image/audio object URLs; no local storage or upload endpoint.
-- Animated canvas preview.
-- Optional background audio file.
-- Browser MediaRecorder export. MP4 is used only if the browser supports an MP4 recording MIME type; otherwise WebM is used.
-
-## Important scope note
-
-This first version creates motion-graphics scenes locally in the browser using the supplied sticker. It does **not** yet generate new AI artwork, lip-sync, character-consistent AI video, or synthetic voiceover. Those capabilities require integration with an external image/video/voice generation provider and API credentials. The rendering code is kept modular so those providers can be added in a later phase.
+Clone the repository and open `index.html` in a modern browser or serve the folder using any static web server. No dependencies are required.
 
 ## Privacy
 
-Uploaded images and audio are held in page memory/object URLs only. They are not uploaded to a server and are not persisted by this app. Refreshing or closing the page clears the current session. Avoid using a shared or public device for private media.
-
-## Browser notes
-
-Use a current desktop version of Chrome or Edge for the most reliable recording support. Browser recording formats vary. Some browsers do not support MP4 recording through MediaRecorder and will export WebM instead.
+Selected files are held in browser memory/object URLs only. They are not uploaded or saved by this app. Refreshing or closing the page clears the session. Microphone access is requested only when you tap **Record voice-over**.
