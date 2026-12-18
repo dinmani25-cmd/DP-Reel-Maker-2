@@ -1,0 +1,154 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('reelCanvas');
+  const ctx = canvas.getContext('2d');
+  const state = { scenes: [], sticker: null, stickerUrl: null, audioUrl: null, audioFile: null, playing: false, raf: 0, startedAt: 0, recorder: null, chunks: [], blobUrl: null, duration: 5 };
+  const W = canvas.width, H = canvas.height;
+
+  function parseScenes() {
+    const raw = $('scriptInput').value.trim();
+    state.scenes = raw ? raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean) : [];
+    $('sceneCount').textContent = state.scenes.length + (state.scenes.length === 1 ? ' scene detected' : ' scenes detected');
+    renderSceneList();
+    $('generateButton').disabled = !state.scenes.length || !state.sticker;
+    return state.scenes;
+  }
+  function chooseMode(scene) {
+    const setting = $('styleSelect').value;
+    if (setting !== 'auto') return setting;
+    return /cinematic|story|dream|night|sunset|window|kitchen|city|journey|memory|home|forest|beach|room|outside/i.test(scene) ? 'cinematic' : 'sticker';
+  }
+  function renderSceneList() {
+    const list = $('sceneList');
+    if (!state.scenes.length) { list.innerHTML = '<div class="empty-scenes">Your scenes will appear here after you add a script.</div>'; return; }
+    list.innerHTML = state.scenes.map((scene,i) => '<div class="scene-row"><span class="scene-number">'+(i+1)+'</span><span class="scene-copy">'+escapeHtml(scene).slice(0,115)+'</span><span class="scene-mode">'+chooseMode(scene)+'</span></div>').join('');
+  }
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function roundedRect(x,y,w,h,r) { ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill(); }
+  function wrapText(text,maxWidth) {
+    const words = text.replace(/\s+/g,' ').split(' '), lines=[]; let line='';
+    for (const word of words) { const test=line ? line+' '+word : word; if(ctx.measureText(test).width>maxWidth && line){lines.push(line);line=word;}else line=test; }
+    if(line) lines.push(line); return lines.slice(0,4);
+  }
+  function drawBackground(mode, sceneIndex, t) {
+    const palettes = mode === 'cinematic'
+      ? [['#34221f','#bd7950','#171521'],['#152b3b','#6d91a2','#121923'],['#382b48','#b27d67','#191522'],['#182f2c','#789b78','#141a1b']]
+      : [['#30233d','#7b5d80','#171621'],['#26354b','#687c9c','#171923'],['#4a302b','#a56c50','#211a20'],['#253c36','#769078','#171e20']];
+    const p=palettes[sceneIndex%palettes.length];
+    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,p[0]);g.addColorStop(.53,p[1]);g.addColorStop(1,p[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    if(mode==='cinematic'){
+      ctx.fillStyle='#f7d6a0';ctx.globalAlpha=.13;ctx.beginPath();ctx.arc(W*.78,H*.24,155,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      for(let i=0;i<7;i++){ctx.fillStyle='rgba(255,225,190,.055)';ctx.fillRect(i*100-40,0,18,H);}
+    } else {
+      ctx.fillStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.arc(W*.18,H*.2,110,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='rgba(15,12,23,.16)';ctx.fillRect(0,H*.78,W,H*.22);
+    }
+    const vignette=ctx.createRadialGradient(W/2,H/2,220,W/2,H/2,760);vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'rgba(0,0,0,.48)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  }
+  function drawSticker(t, mode, sceneIndex) {
+    if(!state.sticker) return;
+    const img=state.sticker, maxW=mode==='cinematic'?W*.78:W*.72, maxH=H*.48;
+    const scale=Math.min(maxW/img.width,maxH/img.height);
+    const iw=img.width*scale, ih=img.height*scale;
+    const bob=Math.sin(t*2.6+sceneIndex)*12;
+    const sway=Math.sin(t*1.3)*.035;
+    const x=W/2, y=H*.58+bob;
+    ctx.save();ctx.translate(x,y);ctx.rotate(sway);
+    ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=28;ctx.shadowOffsetY=15;
+    ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.restore();
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,H*.84,iw*.3,18,0,0,Math.PI*2);ctx.fill();
+  }
+  function drawCaption(scene, mode) {
+    if($('captionSelect').value==='off') return;
+    const lines=wrapText(scene, W-92);
+    ctx.font='700 33px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    const lineH=43, boxH=lines.length*lineH+48, y=H*.13;
+    ctx.fillStyle='rgba(8,8,15,.58)';roundedRect(32,y,W-64,boxH,20);
+    ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;
+    lines.forEach((line,i)=>ctx.fillText(line,W/2,y+24+lineH*(i+.5),W-100));
+    ctx.shadowBlur=0;
+    ctx.fillStyle=mode==='cinematic'?'#f4d7b4':'#d8c9ff';ctx.font='700 16px Arial';ctx.fillText('TIMMY',W/2,H*.93);
+  }
+  function drawFrame(sceneIndex, localTime) {
+    const scene=state.scenes[sceneIndex]||'Your story starts here';
+    const mode=chooseMode(scene);
+    drawBackground(mode,sceneIndex,localTime);drawSticker(localTime,mode,sceneIndex);drawCaption(scene,mode);
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='16px Arial';ctx.textAlign='right';ctx.fillText((sceneIndex+1)+' / '+state.scenes.length,W-24,H-22);
+  }
+  function drawPlaceholder() { drawBackground('sticker',0,0);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 30px Arial';ctx.fillText('YOUR REEL',W/2,H*.45);ctx.font='20px Arial';ctx.fillStyle='#d4c6ff';ctx.fillText('Add a script and Timmy sticker',W/2,H*.5); }
+  function stopPreview() { state.playing=false;cancelAnimationFrame(state.raf);$('playButton').disabled=!state.scenes.length;$('stopButton').disabled=true; }
+  function animatePreview() {
+    if(!state.playing)return;
+    const elapsed=(performance.now()-state.startedAt)/1000, total=state.scenes.length*state.duration;
+    if(elapsed>=total){stopPreview();return;}
+    const index=Math.floor(elapsed/state.duration), local=elapsed%state.duration;
+    drawFrame(index,local);state.raf=requestAnimationFrame(animatePreview);
+  }
+  function playPreview() {
+    if(!state.scenes.length||!state.sticker)return;
+    stopPreview();state.playing=true;state.startedAt=performance.now();$('playButton').disabled=true;$('stopButton').disabled=false;animatePreview();
+  }
+  function loadSticker(file) {
+    if(!file)return;
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)){setStatus('Please choose a PNG, JPG or WebP image.');return;}
+    if(state.stickerUrl)URL.revokeObjectURL(state.stickerUrl);
+    state.stickerUrl=URL.createObjectURL(file);const img=new Image();
+    img.onload=()=>{state.sticker=img;$('stickerThumb').src=state.stickerUrl;$('fileName').textContent=file.name;$('filePreview').classList.remove('hidden');$('uploadBox').classList.add('hidden');parseScenes();drawPlaceholder();$('previewEmpty').classList.add('hidden');setStatus('Sticker ready. Add your script to continue.');};
+    img.onerror=()=>setStatus('Could not read that image. Try another file.');img.src=state.stickerUrl;
+  }
+  function removeSticker() {
+    if(state.stickerUrl)URL.revokeObjectURL(state.stickerUrl);
+    state.sticker=null;state.stickerUrl=null;$('stickerInput').value='';$('filePreview').classList.add('hidden');$('uploadBox').classList.remove('hidden');$('previewEmpty').classList.remove('hidden');$('generateButton').disabled=true;drawPlaceholder();
+  }
+  function setStatus(s){$('status').textContent=s;}
+  function supportedMime() {
+    const types=['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  }
+  async function exportVideo() {
+    if(!state.scenes.length||!state.sticker)return;
+    if(!canvas.captureStream||!window.MediaRecorder){setStatus('Video recording is not supported in this browser. Try the latest Chrome or Edge.');return;}
+    stopPreview();$('generateButton').disabled=true;$('downloadButton').disabled=true;setStatus('Preparing your reel…');
+    const stream=canvas.captureStream(30);let audioCtx=null,audioEl=null,audioUrl=null;
+    try {
+      if(state.audioFile){
+        audioUrl=URL.createObjectURL(state.audioFile);audioEl=new Audio(audioUrl);audioEl.loop=true;audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+        const source=audioCtx.createMediaElementSource(audioEl),dest=audioCtx.createMediaStreamDestination();source.connect(dest);source.connect(audioCtx.destination);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioCtx.resume();
+      }
+      const mime=supportedMime();state.chunks=[];
+      state.recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+      state.recorder.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data);};
+      state.recorder.onerror=()=>setStatus('Export failed. Please try again in Chrome or Edge.');
+      state.recorder.onstop=()=>{
+        const type=state.recorder.mimeType||'video/webm';const blob=new Blob(state.chunks,{type});if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);state.blobUrl=URL.createObjectURL(blob);
+        const ext=type.includes('mp4')?'mp4':'webm';const a=document.createElement('a');a.href=state.blobUrl;a.download='dp-reel-maker-'+Date.now()+'.'+ext;a.click();
+        $('downloadButton').disabled=false;$('generateButton').disabled=false;setStatus('Your reel is ready. Download started ('+ext.toUpperCase()+').');
+        stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(audioUrl)URL.revokeObjectURL(audioUrl);
+      };
+      state.recorder.start(250);if(audioEl)await audioEl.play();
+      const start=performance.now(),total=state.scenes.length*state.duration;
+      function recordFrame(now){
+        const elapsed=(now-start)/1000;
+        if(elapsed>=total){drawFrame(state.scenes.length-1,state.duration);state.recorder.stop();if(audioEl)audioEl.pause();return;}
+        drawFrame(Math.floor(elapsed/state.duration),elapsed%state.duration);requestAnimationFrame(recordFrame);
+      }
+      requestAnimationFrame(recordFrame);setStatus('Recording scenes… keep this tab open until export finishes.');
+    } catch(err) {
+      stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(audioUrl)URL.revokeObjectURL(audioUrl);
+      $('generateButton').disabled=false;setStatus('Could not export: '+err.message);
+    }
+  }
+  $('scriptInput').addEventListener('input',parseScenes);
+  $('styleSelect').addEventListener('change',()=>{renderSceneList();});
+  $('durationSelect').addEventListener('change',e=>{state.duration=Number(e.target.value);});
+  $('stickerInput').addEventListener('change',e=>loadSticker(e.target.files[0]));
+  $('removeSticker').addEventListener('click',removeSticker);
+  $('audioInput').addEventListener('change',e=>{state.audioFile=e.target.files[0]||null;setStatus(state.audioFile?'Background audio added.':'Background audio removed.');});
+  $('sampleScript').addEventListener('click',()=>{$('scriptInput').value='Timmy tiptoes into a cozy room, looking around with curious eyes.\n“EVERY DAY IS A NEW ADVENTURE!”\n\nTimmy spots a little ball and gives it a playful paw tap.\n“START SMALL. STAY CURIOUS.”\n\nTimmy sits proudly, tail swishing, with a happy smile.\n“MAKE TODAY COUNT!”';parseScenes();});
+  $('generateButton').addEventListener('click',()=>{parseScenes();if(!state.scenes.length||!state.sticker){setStatus('Add your script and Timmy sticker first.');return;}playPreview();$('downloadButton').disabled=false;setStatus('Preview generated. Review it, then export your video.');});
+  $('playButton').addEventListener('click',playPreview);
+  $('stopButton').addEventListener('click',()=>{stopPreview();drawFrame(0,0);});
+  $('downloadButton').addEventListener('click',exportVideo);
+  window.addEventListener('beforeunload',()=>{if(state.stickerUrl)URL.revokeObjectURL(state.stickerUrl);if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);});
+  drawPlaceholder();parseScenes();
+})();
