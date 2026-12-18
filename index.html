@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <title>DP Reel Maker 2.0</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">DP</span><span>REEL MAKER <small>2.0</small></span></a>
+    <span class="top-note">SCRIPT → SCENES → REEL</span>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">YOUR CREATOR WORKSPACE</p>
+      <h1>Turn your script into a <span>reel.</span></h1>
+      <p class="subhead">Add your script, upload Timmy's sticker, choose a visual style and create a vertical video.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel inputs">
+        <div class="section-heading"><span class="step">01</span><div><h2>Your story</h2><p>Separate scenes with a blank line.</p></div></div>
+        <label class="field-label" for="scriptInput">SCRIPT</label>
+        <textarea id="scriptInput" placeholder="Scene 1: Timmy walks into the room, looking curious.&#10;“WHAT'S THAT?”&#10;&#10;Scene 2: Timmy notices a shiny ball and gets excited.&#10;“A NEW ADVENTURE BEGINS!”"></textarea>
+        <div class="script-footer"><span id="sceneCount">0 scenes detected</span><button class="text-button" id="sampleScript">Load sample</button></div>
+
+        <div class="section-heading upload-heading"><span class="step">02</span><div><h2>Timmy's sticker</h2><p>Choose an image for this reel only.</p></div></div>
+        <label class="upload-box" for="stickerInput" id="uploadBox">
+          <span class="upload-icon">＋</span><strong>Add Timmy sticker</strong><span>PNG recommended · JPG also supported</span>
+          <input id="stickerInput" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <div class="file-preview hidden" id="filePreview"><img id="stickerThumb" alt="Uploaded Timmy sticker"><div><strong id="fileName">Sticker selected</strong><span>Stored only in this open session</span></div><button class="remove-button" id="removeSticker" aria-label="Remove sticker">×</button></div>
+
+        <div class="section-heading settings-heading"><span class="step">03</span><div><h2>Reel settings</h2><p>Choose how Timmy appears.</p></div></div>
+        <label class="field-label" for="styleSelect">VISUAL STYLE</label>
+        <select id="styleSelect">
+          <option value="auto">Auto – choose per scene</option>
+          <option value="sticker">Sticker animation</option>
+          <option value="cinematic">Cinematic scenes</option>
+        </select>
+        <div class="two-fields">
+          <div><label class="field-label" for="durationSelect">SCENE LENGTH</label><select id="durationSelect"><option value="4">4 seconds</option><option value="5" selected>5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option></select></div>
+          <div><label class="field-label" for="captionSelect">CAPTIONS</label><select id="captionSelect"><option value="on">Show script text</option><option value="off">Hide text</option></select></div>
+        </div>
+        <label class="field-label audio-label" for="audioInput">OPTIONAL BACKGROUND AUDIO</label>
+        <input class="audio-input" id="audioInput" type="file" accept="audio/*">
+        <p class="privacy-note">🔒 Your uploaded sticker and audio are not saved by this app. They are cleared when you refresh or close the page.</p>
+        <button class="primary-button" id="generateButton"><span>✦</span> Generate reel</button>
+        <p class="status" id="status" role="status">Ready when you are.</p>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your reel</h2></div><span class="format-pill">9:16 · 1080 × 1920</span></div>
+        <div class="preview-stage">
+          <div class="phone-frame"><canvas id="reelCanvas" width="540" height="960" aria-label="Reel preview"></canvas><div class="preview-empty" id="previewEmpty"><div class="play-symbol">▶</div><strong>Your preview appears here</strong><span>Add a script and Timmy sticker to begin.</span></div></div>
+        </div>
+        <div class="preview-controls"><button class="secondary-button" id="playButton" disabled>▶ Preview</button><button class="secondary-button" id="stopButton" disabled>■ Stop</button></div>
+        <div class="scene-list" id="sceneList"><div class="empty-scenes">Your scenes will appear here after you add a script.</div></div>
+        <button class="download-button" id="downloadButton" disabled>↓ Export video</button>
+        <p class="export-note">Export uses the recording formats supported by your browser. MP4 is used when available; otherwise a WebM video is produced.</p>
+      </section>
+    </div>
+    <footer>DP REEL MAKER 2.0 <span>Made for stories starring Timmy.</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
