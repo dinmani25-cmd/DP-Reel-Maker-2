@@ -40,3 +40,8 @@ Clone the repository and open `index.html` in a modern browser or serve the fold
 ## Privacy
 
 Selected files are held in browser memory/object URLs only. They are not uploaded or saved by this app. Refreshing or closing the page clears the session. Microphone access is requested only when you tap **Record voice-over**.
+
+
+## Rebuilt Python rendering engine
+
+The new Python/Gradio rendering engine is in [`python-engine/`](python-engine/README.md). It is separate from the root GitHub Pages interface because Pages cannot run Python or FFmpeg. See its README for local setup, free-stack details and limitations.
