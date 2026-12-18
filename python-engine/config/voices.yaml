@@ -1,0 +1,4 @@
+voices:
+  "Default (Aria, free)":
+    engine: edge
+    id: "en-US-AriaNeural"
