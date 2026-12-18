@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   const canvas = $('reelCanvas');
   const ctx = canvas.getContext('2d');
-  const state = { scenes: [], sticker: null, stickerUrl: null, audioUrl: null, audioFile: null, playing: false, raf: 0, startedAt: 0, recorder: null, chunks: [], blobUrl: null, duration: 5 };
+  const state = { scenes: [], sticker: null, stickerUrl: null, audioUrl: null, audioFile: null, playing: false, raf: 0, startedAt: 0, recorder: null, chunks: [], blobUrl: null, duration: 5, lastSpokenScene: -1, voiceEnabled: true, exportTimer: 0 };
   const W = canvas.width, H = canvas.height;
 
   function parseScenes() {
@@ -76,17 +76,35 @@
     ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='16px Arial';ctx.textAlign='right';ctx.fillText((sceneIndex+1)+' / '+state.scenes.length,W-24,H-22);
   }
   function drawPlaceholder() { drawBackground('sticker',0,0);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 30px Arial';ctx.fillText('YOUR REEL',W/2,H*.45);ctx.font='20px Arial';ctx.fillStyle='#d4c6ff';ctx.fillText('Add a script and Timmy sticker',W/2,H*.5); }
-  function stopPreview() { state.playing=false;cancelAnimationFrame(state.raf);$('playButton').disabled=!state.scenes.length;$('stopButton').disabled=true; }
+  function narrationText(scene) {
+    const quoted = [...scene.matchAll(/[“"]([^”"]+)[”"]/g)].map(m => m[1].trim()).filter(Boolean);
+    return (quoted.length ? quoted.join('. ') : scene.replace(/^(scene\s*\d+\s*:?)/i,'').trim()).slice(0,1800);
+  }
+  function speakScene(index) {
+    if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+    const text = narrationText(state.scenes[index] || '');
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.96; utterance.pitch = 1; utterance.volume = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+    if (preferred) utterance.voice = preferred;
+    window.speechSynthesis.speak(utterance);
+    state.lastSpokenScene = index;
+  }
+  function stopPreview() { state.playing=false;cancelAnimationFrame(state.raf);if('speechSynthesis' in window)window.speechSynthesis.cancel();state.lastSpokenScene=-1;$('playButton').disabled=!state.scenes.length;$('stopButton').disabled=true; }
   function animatePreview() {
     if(!state.playing)return;
     const elapsed=(performance.now()-state.startedAt)/1000, total=state.scenes.length*state.duration;
     if(elapsed>=total){stopPreview();return;}
     const index=Math.floor(elapsed/state.duration), local=elapsed%state.duration;
+    if(index!==state.lastSpokenScene)speakScene(index);
     drawFrame(index,local);state.raf=requestAnimationFrame(animatePreview);
   }
   function playPreview() {
     if(!state.scenes.length||!state.sticker)return;
-    stopPreview();state.playing=true;state.startedAt=performance.now();$('playButton').disabled=true;$('stopButton').disabled=false;animatePreview();
+    stopPreview();state.playing=true;state.startedAt=performance.now();$('playButton').disabled=true;$('stopButton').disabled=false;$('previewEmpty').classList.add('hidden');animatePreview();
   }
   function loadSticker(file) {
     if(!file)return;
@@ -107,7 +125,8 @@
   }
   async function exportVideo() {
     if(!state.scenes.length||!state.sticker)return;
-    if(!canvas.captureStream||!window.MediaRecorder){setStatus('Video recording is not supported in this browser. Try the latest Chrome or Edge.');return;}
+    if(!canvas.captureStream||!window.MediaRecorder){setStatus('This browser cannot export video. Open this app in the latest Chrome browser.');return;}
+    if(!window.isSecureContext){setStatus('Export requires HTTPS. Open the GitHub Pages link directly.');return;}
     stopPreview();$('generateButton').disabled=true;$('downloadButton').disabled=true;setStatus('Preparing your reel…');
     const stream=canvas.captureStream(30);let audioCtx=null,audioEl=null,audioUrl=null;
     try {
@@ -119,13 +138,13 @@
       state.recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
       state.recorder.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data);};
       state.recorder.onerror=()=>setStatus('Export failed. Please try again in Chrome or Edge.');
-      state.recorder.onstop=()=>{
+      state.recorder.onstop=()=>{clearTimeout(state.exportTimer);
         const type=state.recorder.mimeType||'video/webm';const blob=new Blob(state.chunks,{type});if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);state.blobUrl=URL.createObjectURL(blob);
-        const ext=type.includes('mp4')?'mp4':'webm';const a=document.createElement('a');a.href=state.blobUrl;a.download='dp-reel-maker-'+Date.now()+'.'+ext;a.click();
-        $('downloadButton').disabled=false;$('generateButton').disabled=false;setStatus('Your reel is ready. Download started ('+ext.toUpperCase()+').');
+        const ext=type.includes('mp4')?'mp4':'webm';const a=document.createElement('a');a.href=state.blobUrl;a.download='dp-reel-maker-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();
+        $('downloadButton').disabled=false;$('generateButton').disabled=false;setStatus('Video exported as '+ext.toUpperCase()+'. If it did not download, tap Export video again.');
         stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(audioUrl)URL.revokeObjectURL(audioUrl);
       };
-      state.recorder.start(250);if(audioEl)await audioEl.play();
+      state.recorder.start(250);if(audioEl)await audioEl.play();state.exportTimer=setTimeout(()=>{if(state.recorder&&state.recorder.state==='recording')state.recorder.stop();},Math.max(30000,(state.scenes.length*state.duration+15)*1000));
       const start=performance.now(),total=state.scenes.length*state.duration;
       function recordFrame(now){
         const elapsed=(now-start)/1000;
@@ -134,11 +153,12 @@
       }
       requestAnimationFrame(recordFrame);setStatus('Recording scenes… keep this tab open until export finishes.');
     } catch(err) {
-      stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(audioUrl)URL.revokeObjectURL(audioUrl);
+      clearTimeout(state.exportTimer);stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(audioUrl)URL.revokeObjectURL(audioUrl);
       $('generateButton').disabled=false;setStatus('Could not export: '+err.message);
     }
   }
   $('scriptInput').addEventListener('input',parseScenes);
+  $('voiceToggle').addEventListener('change',e=>{state.voiceEnabled=e.target.checked;if(!state.voiceEnabled&&'speechSynthesis' in window)window.speechSynthesis.cancel();setStatus(state.voiceEnabled?'Built-in voice-over enabled for preview.':'Voice-over turned off.');});
   $('styleSelect').addEventListener('change',()=>{renderSceneList();});
   $('durationSelect').addEventListener('change',e=>{state.duration=Number(e.target.value);});
   $('stickerInput').addEventListener('change',e=>loadSticker(e.target.files[0]));
@@ -149,6 +169,7 @@
   $('playButton').addEventListener('click',playPreview);
   $('stopButton').addEventListener('click',()=>{stopPreview();drawFrame(0,0);});
   $('downloadButton').addEventListener('click',exportVideo);
-  window.addEventListener('beforeunload',()=>{if(state.stickerUrl)URL.revokeObjectURL(state.stickerUrl);if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);});
+  if(!('speechSynthesis' in window)){$('voiceToggle').disabled=true;$('voiceHelp').textContent='Built-in speech is not available in this browser.';}
+  window.addEventListener('beforeunload',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();if(state.stickerUrl)URL.revokeObjectURL(state.stickerUrl);if(state.blobUrl)URL.revokeObjectURL(state.blobUrl);});
   drawPlaceholder();parseScenes();
 })();
