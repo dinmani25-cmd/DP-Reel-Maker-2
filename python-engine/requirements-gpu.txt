@@ -1,0 +1,1 @@
+-r requirements.txt\ntorch\ndiffusers>=0.32\ntransformers\naccelerate\nsentencepiece\n
