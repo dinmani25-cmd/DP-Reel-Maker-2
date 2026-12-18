@@ -1,0 +1,15 @@
+video:
+  width: 720
+  height: 1280
+  fps: 30
+  scene_gap_seconds: 0.3
+words_per_second: 2.4
+seconds_per_scene: 5
+llm:
+  base_url: "http://localhost:11434/v1"
+  model: "llama3.1:8b"
+  api_key: ""
+  timeout: 120
+visuals:
+  provider: "image_kenburns"
+  image_service: "pollinations"
