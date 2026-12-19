@@ -1,47 +1,36 @@
-# DP Reel Maker 4.0 — Free Timeline Studio
+# DP Reel Maker — Browser Studio
 
-A browser-only vertical reel editor. Build a story scene by scene, combine Timmy character art with your own scene photos or video clips, record narration with your microphone, add background music, and export the composition.
+A free, responsive, browser-based vertical reel editor. The GitHub Pages application is a standalone HTML/CSS/JavaScript app; it does not require Python, Gradio, a server, an account, or API keys.
 
-## Free by design
+## Browser editor features
 
-- No paid AI APIs, API keys, accounts, subscriptions or backend.
-- All images, videos and audio stay in the current browser session.
-- No local storage or automatic uploads.
-- Runs as a static website; no build step or package installation.
+- Responsive layout for desktop, tablet, and mobile browsers.
+- Scene script split into editable timeline cards.
+- Upload a main character image and optional pose images.
+- Add an image or video background to each scene.
+- Per-scene duration and character action (auto, idle, walk, dance, jump, wave, sleep).
+- Live 9:16 preview, playback controls, and timeline scrubbing.
+- System speech synthesis for narration preview.
+- Optional recorded voice-over file and background music mixed into the exported recording.
+- Caption styles and placement.
+- Browser-side WebM export using Canvas capture and MediaRecorder.
 
-## Use
+## Run / publish
 
-1. Open the published site in a current Chrome browser.
-2. Paste your script. Each non-empty line becomes one scene.
-3. Upload a main Timmy PNG/JPG/WebP.
-4. Optionally upload extra character pose images.
-5. For each timeline scene, attach a photo or video clip. If you skip this, the app creates a stylized background.
-6. Select the character motion and pose for each scene.
-7. Record a voice-over with the microphone. The recording is included in the export. You can also add a music file.
-8. Preview the story, render the video, then tap **Save video to device**.
-
-## Current capabilities and honest limits
-
-- Scene-by-scene timeline with user-provided image/video backgrounds.
-- Character sticker compositing with motion presets (idle, walk, dance, jump, wave, sleep).
-- Optional extra character pose images and per-scene pose selection.
-- Script captions and simple scene transitions.
-- Microphone voice-over recording and optional music mixed into the exported recording.
-- Browser speech synthesis for preview only; device speech is not embedded in the exported video.
-- MediaRecorder export uses MP4 when supported by the browser, otherwise WebM.
-- Video export depends on browser codec support and keeping the page open and awake during rendering.
-
-This is a free local compositor, not an AI video generator. A single still image cannot create genuinely new 3D body poses, facial expressions, lip-sync or new character-consistent cinematic footage. To get the visual quality of the supplied reference videos, use original pose artwork or video clips as scene/character assets. The editor assembles those assets, adds movement, captions, narration and music. It does not call a paid or free remote AI generation service.
-
-## Run locally
-
-Clone the repository and open `index.html` in a modern browser or serve the folder using any static web server. No dependencies are required.
+The app is static and can be hosted on GitHub Pages. It runs directly in a modern browser; no build step is required. Open `index.html` locally or publish the repository root with GitHub Pages.
 
 ## Privacy
 
-Selected files are held in browser memory/object URLs only. They are not uploaded or saved by this app. Refreshing or closing the page clears the session. Microphone access is requested only when you tap **Record voice-over**.
+Images, scene clips, voice-over and music are handled locally in the active browser session. The application does not upload media to a server or persist it between sessions. Closing or refreshing the page clears the working project.
 
+## Export notes and limitations
 
-## Rebuilt Python rendering engine
+- WebM is the browser-native export format used here. MP4 export is not guaranteed because browser MediaRecorder codec support varies.
+- System speech synthesis is a preview feature; use a recorded voice-over audio file when narration must be embedded in the exported reel.
+- Export requires Canvas capture and MediaRecorder support. Current Chrome and Edge are recommended; some mobile browsers may restrict long background renders or downloads.
+- Character motion is procedural 2D animation applied to uploaded artwork. This is not generative AI video and does not create new 3D character footage.
+- Crossfade is represented by a short visual fade at scene entry; advanced multi-track editing and frame-accurate audio alignment remain future enhancements.
 
-The new Python/Gradio rendering engine is in [`python-engine/`](python-engine/README.md). It is separate from the root GitHub Pages interface because Pages cannot run Python or FFmpeg. See its README for local setup, free-stack details and limitations.
+## Development
+
+No dependencies or package installation are needed. The production web entry point is the self-contained `index.html`. Legacy Python/Gradio experimentation is kept separate and is not required by the browser editor.
