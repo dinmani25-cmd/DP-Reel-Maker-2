@@ -1,29 +1,24 @@
-# DP Reel Maker
+# DP Reel Maker 2
 
-A simple, free, browser-based reel maker. No Python installation, account, paid API key, or server is required.
+Fresh project start.
 
-## Simple workflow
+The previous application files and deployment workflow have been cleared from the `main` branch. The repository is now a clean starting point for a new browser-based reel maker.
 
-1. Paste the complete script. Separate scenes with blank lines.
-2. Upload one character photo (for example, Timmy).
-3. Optionally upload recorded voice-over and background music.
-4. Preview scenes and create/download the reel.
+## Project direction
 
-## Technology
+Build a simple web app that works in desktop and mobile browsers:
 
-- Plain HTML, CSS and JavaScript.
-- Canvas-based vertical 9:16 composition.
-- Browser MediaRecorder export in WebM format.
-- Optional local audio files mixed during export.
-- Media stays in the active browser session; there is no upload or permanent media storage.
+1. Paste a reel script.
+2. Upload a character photo for the current session.
+3. Preview and create a vertical reel.
+4. Download the finished video.
 
-## Run and publish
+## Principles
 
-Open `index.html` in a modern browser or publish the repository root with GitHub Pages. No build step is needed.
+- Keep the interface simple.
+- Prefer free browser-native technology.
+- No paid APIs or required API keys.
+- Do not save uploaded character photos between sessions.
+- Test the app before publishing changes.
 
-## Notes
-
-- Current Chrome or Edge is recommended for video export.
-- Export requires Canvas capture and MediaRecorder support.
-- The current version uses one uploaded character image across scenes and simple scene-by-scene captions. It is a lightweight starter editor, not AI-generated 3D animation.
-- Refreshing or closing the page clears the selected media and project state.
+No application code or hosting workflow is included yet.
