@@ -1,36 +1,29 @@
-# DP Reel Maker — Browser Studio
+# DP Reel Maker
 
-A free, responsive, browser-based vertical reel editor. The GitHub Pages application is a standalone HTML/CSS/JavaScript app; it does not require Python, Gradio, a server, an account, or API keys.
+A simple, free, browser-based reel maker. No Python installation, account, paid API key, or server is required.
 
-## Browser editor features
+## Simple workflow
 
-- Responsive layout for desktop, tablet, and mobile browsers.
-- Scene script split into editable timeline cards.
-- Upload a main character image and optional pose images.
-- Add an image or video background to each scene.
-- Per-scene duration and character action (auto, idle, walk, dance, jump, wave, sleep).
-- Live 9:16 preview, playback controls, and timeline scrubbing.
-- System speech synthesis for narration preview.
-- Optional recorded voice-over file and background music mixed into the exported recording.
-- Caption styles and placement.
-- Browser-side WebM export using Canvas capture and MediaRecorder.
+1. Paste the complete script. Separate scenes with blank lines.
+2. Upload one character photo (for example, Timmy).
+3. Optionally upload recorded voice-over and background music.
+4. Preview scenes and create/download the reel.
 
-## Run / publish
+## Technology
 
-The app is static and can be hosted on GitHub Pages. It runs directly in a modern browser; no build step is required. Open `index.html` locally or publish the repository root with GitHub Pages.
+- Plain HTML, CSS and JavaScript.
+- Canvas-based vertical 9:16 composition.
+- Browser MediaRecorder export in WebM format.
+- Optional local audio files mixed during export.
+- Media stays in the active browser session; there is no upload or permanent media storage.
 
-## Privacy
+## Run and publish
 
-Images, scene clips, voice-over and music are handled locally in the active browser session. The application does not upload media to a server or persist it between sessions. Closing or refreshing the page clears the working project.
+Open `index.html` in a modern browser or publish the repository root with GitHub Pages. No build step is needed.
 
-## Export notes and limitations
+## Notes
 
-- WebM is the browser-native export format used here. MP4 export is not guaranteed because browser MediaRecorder codec support varies.
-- System speech synthesis is a preview feature; use a recorded voice-over audio file when narration must be embedded in the exported reel.
-- Export requires Canvas capture and MediaRecorder support. Current Chrome and Edge are recommended; some mobile browsers may restrict long background renders or downloads.
-- Character motion is procedural 2D animation applied to uploaded artwork. This is not generative AI video and does not create new 3D character footage.
-- Crossfade is represented by a short visual fade at scene entry; advanced multi-track editing and frame-accurate audio alignment remain future enhancements.
-
-## Development
-
-No dependencies or package installation are needed. The production web entry point is the self-contained `index.html`. Legacy Python/Gradio experimentation is kept separate and is not required by the browser editor.
+- Current Chrome or Edge is recommended for video export.
+- Export requires Canvas capture and MediaRecorder support.
+- The current version uses one uploaded character image across scenes and simple scene-by-scene captions. It is a lightweight starter editor, not AI-generated 3D animation.
+- Refreshing or closing the page clears the selected media and project state.
