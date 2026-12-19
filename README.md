@@ -1,27 +1,29 @@
 # DP Reel Maker 2
 
-A lightweight browser-based reel maker. Paste a script, optionally upload Timmy's photo/sticker, choose a free AI voice and create a vertical reel.
+A simple, free browser-based reel maker for vertical 9:16 videos.
 
-## Use
-1. Paste the script. Blank lines separate scenes.
-2. Optionally upload Timmy's image (transparent PNG works best).
-3. Choose a Kokoro voice and voice speed.
-4. Press **Create my reel**, preview it and download the video.
+## How to use
+1. Paste your script. Separate scenes with blank lines.
+2. Upload your character image or sticker.
+3. Choose a free Kokoro voice and caption style.
+4. Preview with browser speech, then create and download your reel.
 
-## Features
-- Mobile-first web app; no installation, account or API key.
-- 9:16 vertical canvas with simple character movement and captions.
-- Optional uploaded character image, held in browser memory only.
-- Kokoro text-to-speech runs in the browser using a free model (first download about 90 MB).
-- WebM or MP4 recording depending on browser codec support.
-- PWA install support and Android debug APK workflow.
+## Performance and reliability
+- The canvas is drawn only during preview and export, not continuously while idle.
+- The Kokoro model is loaded once per browser session and reused for later exports.
+- Voice segments are generated before recording starts, so model-loading time is not included as blank video.
+- The recording stream includes the generated narration audio.
+- Previous object URLs and audio/video resources are released after a new export or when the page closes.
+- Progress and error messages are shown during model loading and rendering.
+
+## Privacy
+Uploaded images are processed locally in the browser and are not uploaded or saved by this app. Refreshing or closing the page clears the session.
+
+## Compatibility
+Use a current Chrome or Edge browser on desktop or Android for the most reliable WebAssembly, Web Audio, Canvas capture and MediaRecorder support. Video format is selected based on browser support (MP4 where available, otherwise WebM). iOS Safari may have different recording and download limitations.
+
+## Voice model
+The free Kokoro ONNX model is downloaded from the public model CDN on first use (approximately 90 MB). It is cached by the browser/CDN where supported. An internet connection is required for the first model download. The app uses the quantized q8 WASM runtime to reduce memory requirements.
 
 ## Notes
-- Current Chrome/Edge are recommended. Keep the page open during rendering.
-- Voice model download requires internet on first use.
-- Character movement is simple 2D movement, not generative 3D animation.
-- Uploaded photos are not sent to a server or saved between sessions.
-- This version uses your script as provided; no external script-expansion service is required.
-
-## GitHub Pages
-Set **Settings → Pages → Build and deployment → Source: GitHub Actions**. The included workflow deploys the root site on pushes to `main`.
+This app creates stylized 2D character motion from the uploaded image, narration and captions. It does not generate new AI 3D footage.
