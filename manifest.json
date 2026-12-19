@@ -1,0 +1,19 @@
+{
+  "name": "DP Reel Maker 2",
+  "short_name": "Reel Maker 2",
+  "description": "Simple browser reel maker with free voice-over.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171820",
+  "theme_color": "#171820",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

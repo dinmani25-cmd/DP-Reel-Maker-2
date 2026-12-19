@@ -1,24 +1,27 @@
 # DP Reel Maker 2
 
-Fresh project start.
+A lightweight browser-based reel maker. Paste a script, optionally upload Timmy's photo/sticker, choose a free AI voice and create a vertical reel.
 
-The previous application files and deployment workflow have been cleared from the `main` branch. The repository is now a clean starting point for a new browser-based reel maker.
+## Use
+1. Paste the script. Blank lines separate scenes.
+2. Optionally upload Timmy's image (transparent PNG works best).
+3. Choose a Kokoro voice and voice speed.
+4. Press **Create my reel**, preview it and download the video.
 
-## Project direction
+## Features
+- Mobile-first web app; no installation, account or API key.
+- 9:16 vertical canvas with simple character movement and captions.
+- Optional uploaded character image, held in browser memory only.
+- Kokoro text-to-speech runs in the browser using a free model (first download about 90 MB).
+- WebM or MP4 recording depending on browser codec support.
+- PWA install support and Android debug APK workflow.
 
-Build a simple web app that works in desktop and mobile browsers:
+## Notes
+- Current Chrome/Edge are recommended. Keep the page open during rendering.
+- Voice model download requires internet on first use.
+- Character movement is simple 2D movement, not generative 3D animation.
+- Uploaded photos are not sent to a server or saved between sessions.
+- This version uses your script as provided; no external script-expansion service is required.
 
-1. Paste a reel script.
-2. Upload a character photo for the current session.
-3. Preview and create a vertical reel.
-4. Download the finished video.
-
-## Principles
-
-- Keep the interface simple.
-- Prefer free browser-native technology.
-- No paid APIs or required API keys.
-- Do not save uploaded character photos between sessions.
-- Test the app before publishing changes.
-
-No application code or hosting workflow is included yet.
+## GitHub Pages
+Set **Settings → Pages → Build and deployment → Source: GitHub Actions**. The included workflow deploys the root site on pushes to `main`.
